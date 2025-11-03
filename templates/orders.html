@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .orders-container {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .order-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .order-status {
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        background: #4CAF50;
+        color: white;
+        font-weight: bold;
+    }
+    
+    .order-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .order-item:last-child {
+        border-bottom: none;
+    }
+    
+    .order-total {
+        text-align: right;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #4CAF50;
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>My Orders</h1>
+
+<div class="orders-container">
+    {% if orders %}
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <div>
+                    <h3>Order #{{ order.id }}</h3>
+                    <p>{{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                </div>
+                <div class="order-status">{{ order.status }}</div>
+            </div>
+            
+            {% for item in order.items %}
+            <div class="order-item">
+                <strong>{{ item.product.name }}</strong> x {{ item.quantity }} - ${{ "%.2f"|format(item.price * item.quantity) }}
+            </div>
+            {% endfor %}
+            
+            <div class="order-total">
+                Total: ${{ "%.2f"|format(order.total) }}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="text-align: center; padding: 2rem; color: #666;">No orders yet. Start shopping!</p>
+        <div style="text-align: center;">
+            <a href="{{ url_for('index') }}" class="btn">Browse Products</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

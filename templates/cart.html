@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .cart-container {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .cart-item:last-child {
+        border-bottom: none;
+    }
+    
+    .item-info {
+        flex: 1;
+    }
+    
+    .item-info h3 {
+        margin-bottom: 0.5rem;
+    }
+    
+    .item-price {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #4CAF50;
+        margin-right: 2rem;
+    }
+    
+    .cart-total {
+        text-align: right;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 2px solid #333;
+    }
+    
+    .cart-total h2 {
+        font-size: 2rem;
+        color: #4CAF50;
+    }
+    
+    .cart-actions {
+        margin-top: 2rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+    
+    .empty-cart {
+        text-align: center;
+        padding: 3rem;
+        color: #666;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>Shopping Cart</h1>
+
+<div class="cart-container">
+    {% if products %}
+        {% for item in products %}
+        <div class="cart-item">
+            <div class="item-info">
+                <h3>{{ item.product.name }}</h3>
+                <p>Quantity: {{ item.quantity }}</p>
+            </div>
+            <div class="item-price">${{ "%.2f"|format(item.product.price * item.quantity) }}</div>
+            <a href="{{ url_for('remove_from_cart', product_id=item.product.id) }}" class="btn btn-danger">Remove</a>
+        </div>
+        {% endfor %}
+        
+        <div class="cart-total">
+            <h2>Total: ${{ "%.2f"|format(total) }}</h2>
+        </div>
+        
+        <div class="cart-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Continue Shopping</a>
+            <a href="{{ url_for('checkout') }}" class="btn">Proceed to Checkout</a>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <h2>Your cart is empty</h2>
+            <p>Add some products to get started!</p>
+            <a href="{{ url_for('index') }}" class="btn">Browse Products</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
